@@ -7,8 +7,9 @@ Todo corre en un servidor propio, sin servicios en la nube.
 
 ## Cómo funciona
 
+~~~
 Firefox (extensión) ──► Servidor (FastAPI) ──► EasyOCR (CPU) ──► Ollama + Gemma 3 (GPU)
-
+~~~
 
 1. Seleccionas un globo de texto con el mouse.
 2. La extensión recorta la imagen y la envía al servidor.
@@ -24,10 +25,11 @@ Firefox (extensión) ──► Servidor (FastAPI) ──► EasyOCR (CPU) ──
 ## Uso
 
 **Servidor** (requiere Docker y Ollama con `gemma3:4b`):
-```bash
+
+~~~bash
 cd servidor
 docker compose up -d --build
-```
+~~~
 
 **Extensión:** en Firefox, `about:debugging` → "Este Firefox" →
 "Cargar complemento temporal…" → `extension/manifest.json`.
