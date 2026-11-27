@@ -13,3 +13,5 @@ __pycache__/
 # Editor y sistema
 .vscode/
 .DS_Store
+web-ext-artifacts/
+*.xpi
