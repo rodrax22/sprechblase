@@ -19,6 +19,11 @@
     "scripts": ["background.js"]
   },
   "browser_specific_settings": {
-    "gecko": { "id": "webtoon-helper@rodrigo.local" }
+    "gecko": {
+      "id": "webtoon-helper@rodrigo.local",
+      "data_collection_permissions": {
+        "required": ["websiteContent"]
+      }
+    }
   }
 }
