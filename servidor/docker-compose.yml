@@ -1,0 +1,18 @@
+services:
+  webtoon-helper:
+    build: .
+    container_name: webtoon-helper
+    restart: unless-stopped
+    ports:
+      - "8765:8000"
+    environment:
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - MODELO=gemma3:4b
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - easyocr-modelos:/root/.EasyOCR
+      - ./prompt.txt:/app/prompt.txt
+
+volumes:
+  easyocr-modelos:

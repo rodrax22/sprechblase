@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Webtoon Helper",
+  "version": "0.1",
+  "description": "Traduce y explica textos de webtoons en alemán",
+  "permissions": ["scripting"],
+  "host_permissions": ["<all_urls>"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "action": {
+    "default_title": "Abrir Webtoon Helper"
+  },
+  "sidebar_action": {
+    "default_title": "Webtoon Helper",
+    "default_panel": "sidebar/panel.html"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": { "id": "webtoon-helper@rodrigo.local" }
+  }
+}
