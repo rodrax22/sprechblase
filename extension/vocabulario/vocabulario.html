@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mi vocabulario 🇩🇪</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: sans-serif; max-width: 800px; margin: 24px auto; padding: 0 16px; }
+    .tarjeta { display: flex; gap: 16px; padding: 12px; margin-bottom: 12px;
+               border-radius: 10px; background: rgba(128, 128, 128, 0.12); }
+    .tarjeta img { width: 160px; max-height: 160px; object-fit: contain;
+                   border-radius: 6px; flex-shrink: 0; }
+    .texto { flex: 1; }
+    .aleman { font-size: 17px; font-weight: bold; margin: 0 0 4px; }
+    .ingles { margin: 0 0 8px; }
+    .tip { margin: 0; padding: 6px 8px; border-radius: 6px; font-size: 14px;
+           background: rgba(255, 193, 7, 0.15); }
+    .pie { display: flex; justify-content: space-between; align-items: center;
+           margin-top: 8px; font-size: 12px; }
+    .fecha { opacity: 0.6; }
+    .borrar { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>📚 Mi vocabulario</h1>
+  <p id="resumen"></p>
+  <div id="lista"></div>
+  <script src="vocabulario.js"></script>
+</body>
+</html>

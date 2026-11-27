@@ -9,6 +9,14 @@ const aleman = document.getElementById("aleman");
 const ingles = document.getElementById("ingles");
 const tip = document.getElementById("tip");
 const tiempo = document.getElementById("tiempo");
+const botonGuardar = document.getElementById("guardar");
+
+
+
+// Aquí guardamos la última traducción, para poder guardarla con el botón
+let ultimoResultado = null;
+
+
 
 // 1. Al tocar "Seleccionar", inyectar el script en la página
 botonSeleccionar.addEventListener("click", async () => {
@@ -29,6 +37,8 @@ botonSeleccionar.addEventListener("click", async () => {
     mensaje.textContent = "❌ Error: " + error.message;
   }
 });
+
+
 
 // 2. Cuando llega la selección: recortar y traducir
 browser.runtime.onMessage.addListener(async (msg) => {
@@ -61,6 +71,8 @@ browser.runtime.onMessage.addListener(async (msg) => {
   }
 });
 
+
+
 // Mandar la imagen al servidor y recibir la traducción
 async function traducir(imagen) {
   const respuesta = await fetch(`${SERVIDOR}/traducir`, {
@@ -75,6 +87,8 @@ async function traducir(imagen) {
   return await respuesta.json();
 }
 
+
+
 // Mostrar la respuesta en las tarjetas
 function mostrarResultado(datos) {
   aleman.textContent = datos.aleman;
@@ -83,12 +97,26 @@ function mostrarResultado(datos) {
   tiempo.textContent = `⏱️ ${datos.segundos_total} s`;
   resultado.hidden = false;
   mensaje.textContent = "";
+
+  ultimoResultado = {
+    aleman: datos.aleman,
+    ingles: datos.ingles,
+    tip: datos.tip,
+    imagen: captura.src,
+    fecha: new Date().toISOString()
+  };
+  botonGuardar.disabled = false;
+  botonGuardar.textContent = "⭐ Guardar";
 }
+
+
 
 // Espera unos milisegundos
 function esperar(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+
+
 
 // Recorta una parte de la imagen usando un canvas
 function recortar(imagenUrl, sel) {
@@ -115,3 +143,24 @@ function recortar(imagenUrl, sel) {
     img.src = imagenUrl;
   });
 }
+
+
+
+// Guardar la última traducción en el vocabulario
+botonGuardar.addEventListener("click", async () => {
+  if (!ultimoResultado) return;
+
+  const { vocabulario = [] } = await browser.storage.local.get("vocabulario");
+  vocabulario.push(ultimoResultado);
+  await browser.storage.local.set({ vocabulario });
+
+  botonGuardar.disabled = true;
+  botonGuardar.textContent = `✅ Guardado (${vocabulario.length} en total)`;
+});
+
+
+
+// Abrir la página de vocabulario en una pestaña nueva
+document.getElementById("ver-vocabulario").addEventListener("click", () => {
+  browser.tabs.create({ url: "/vocabulario/vocabulario.html" });
+});
