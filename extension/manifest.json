@@ -18,6 +18,14 @@
   "background": {
     "scripts": ["background.js"]
   },
+  "commands": {
+    "seleccionar-texto": {
+      "suggested_key": {
+        "default": "Alt+Shift+W"
+      },
+      "description": "Seleccionar un globo de texto para traducir"
+    }
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "webtoon-helper@rodrigo.local",
