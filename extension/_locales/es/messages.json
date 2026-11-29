@@ -18,6 +18,7 @@
   "needPermission": { "message": "⚠️ Necesito permiso para ver la página." },
   "drawRectangle": { "message": "Dibuja un rectángulo sobre el texto (Esc para cancelar)." },
   "errorPrefix": { "message": "❌ Error: $1" },
+  "cantWorkHere": { "message": "Sprechblase no puede funcionar en esta página. Abre un cómic o webtoon e inténtalo de nuevo." },
   "selectionTooSmall": { "message": "La selección es muy pequeña, intenta de nuevo." },
   "cropping": { "message": "Recortando..." },
   "translating": { "message": "Traduciendo... 🧠" },

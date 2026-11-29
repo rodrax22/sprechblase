@@ -33,7 +33,9 @@ botonSeleccionar.addEventListener("click", async () => {
     });
     mensaje.textContent = t("drawRectangle");
   } catch (error) {
-    mensaje.textContent = t("errorPrefix", error.message);
+    mensaje.textContent = error.message.includes("host permission")
+      ? t("cantWorkHere")
+      : t("errorPrefix", error.message);
   }
 });
 
@@ -138,7 +140,6 @@ function recortar(imagenUrl, sel) {
     img.src = imagenUrl;
   });
 }
-
 
 // Guardar la última traducción en el vocabulario
 botonGuardar.addEventListener("click", async () => {

@@ -18,6 +18,7 @@
   "needPermission": { "message": "⚠️ I need permission to see the page." },
   "drawRectangle": { "message": "Draw a rectangle over the text (Esc to cancel)." },
   "errorPrefix": { "message": "❌ Error: $1" },
+  "cantWorkHere": { "message": "Sprechblase can't work on this page. Open a comic or webtoon and try again." },
   "selectionTooSmall": { "message": "The selection is too small, try again." },
   "cropping": { "message": "Cropping..." },
   "translating": { "message": "Translating... 🧠" },
