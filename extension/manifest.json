@@ -1,17 +1,19 @@
 {
   "manifest_version": 3,
-  "name": "Sprechblase",
+  "name": "__MSG_extensionName__",
   "version": "0.3",
-  "description": "Select a speech bubble in a German comic or webtoon to get its text, an English translation and a short learning tip. Uses your own self-hosted AI server.",  "permissions": ["scripting", "storage"],
+  "default_locale": "en",
+  "description": "__MSG_extensionDescription__",
+  "permissions": ["scripting", "storage"],
   "host_permissions": ["<all_urls>"],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
   },
   "action": {
-    "default_title": "Sprechblase"
+    "default_title": "__MSG_extensionName__"
   },
   "sidebar_action": {
-    "default_title": "Sprechblase",
+    "default_title": "__MSG_extensionName__",
     "default_panel": "sidebar/panel.html"
   },
   "background": {
@@ -22,7 +24,7 @@
       "suggested_key": {
         "default": "Alt+Shift+W"
       },
-      "description": "Seleccionar un globo de texto para traducir"
+      "description": "__MSG_commandSelect__"
     }
   },
   "browser_specific_settings": {

@@ -14,18 +14,14 @@ const tip = document.getElementById("tip");
 const tiempo = document.getElementById("tiempo");
 const botonGuardar = document.getElementById("guardar");
 
-
-
 // Aquí guardamos la última traducción, para poder guardarla con el botón
 let ultimoResultado = null;
-
-
 
 // 1. Al tocar "Seleccionar", inyectar el script en la página
 botonSeleccionar.addEventListener("click", async () => {
   const permitido = await browser.permissions.request({ origins: ["<all_urls>"] });
   if (!permitido) {
-    mensaje.textContent = "⚠️ Necesito permiso para ver la página.";
+    mensaje.textContent = t("needPermission");
     return;
   }
 
@@ -35,32 +31,30 @@ botonSeleccionar.addEventListener("click", async () => {
       target: { tabId: pestana.id },
       files: ["/seleccion.js"]
     });
-    mensaje.textContent = "Dibuja un rectángulo sobre el texto (Esc para cancelar).";
+    mensaje.textContent = t("drawRectangle");
   } catch (error) {
-    mensaje.textContent = "❌ Error: " + error.message;
+    mensaje.textContent = t("errorPrefix", error.message);
   }
 });
-
-
 
 // 2. Cuando llega la selección: recortar y traducir
 browser.runtime.onMessage.addListener(async (msg) => {
   if (msg.tipo !== "seleccion") return;
 
   if (msg.ancho < 5 || msg.alto < 5) {
-    mensaje.textContent = "La selección es muy pequeña, intenta de nuevo.";
+    mensaje.textContent = t("selectionTooSmall");
     return;
   }
 
   try {
     resultado.hidden = true;
-    mensaje.textContent = "Recortando...";
+    mensaje.textContent = t("cropping");
     await esperar(100);
     const imagen = await browser.tabs.captureVisibleTab();
     const recorte = await recortar(imagen, msg);
     captura.src = recorte;
 
-    mensaje.textContent = "Traduciendo... 🧠";
+    mensaje.textContent = t("translating");
     const datos = await traducir(recorte);
 
     if (datos.error) {
@@ -70,18 +64,16 @@ browser.runtime.onMessage.addListener(async (msg) => {
 
     mostrarResultado(datos);
   } catch (error) {
-    mensaje.textContent = "❌ Error: " + error.message;
+    mensaje.textContent = t("errorPrefix", error.message);
   }
 });
-
-
 
 // Mandar la imagen al servidor y recibir la traducción
 async function traducir(imagen) {
   const servidor = await obtenerServidor();
   if (!servidor) {
     document.getElementById("config").open = true;
-    throw new Error("Primero configura la dirección del servidor en ⚙️ Configuración.");
+    throw new Error(t("noServer"));
   }
 
   const respuesta = await fetch(`${servidor}/traducir`, {
@@ -91,12 +83,10 @@ async function traducir(imagen) {
   });
 
   if (!respuesta.ok) {
-    throw new Error(`El servidor respondió con el código ${respuesta.status}`);
+    throw new Error(t("serverStatus", String(respuesta.status)));
   }
   return await respuesta.json();
 }
-
-
 
 // Mostrar la respuesta en las tarjetas
 function mostrarResultado(datos) {
@@ -115,17 +105,13 @@ function mostrarResultado(datos) {
     fecha: new Date().toISOString()
   };
   botonGuardar.disabled = false;
-  botonGuardar.textContent = "⭐ Guardar";
+  botonGuardar.textContent = t("saveButton");
 }
-
-
 
 // Espera unos milisegundos
 function esperar(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
-
-
 
 // Recorta una parte de la imagen usando un canvas
 function recortar(imagenUrl, sel) {
@@ -148,81 +134,10 @@ function recortar(imagenUrl, sel) {
       resolve(canvas.toDataURL("image/png"));
     };
 
-    img.onerror = () => reject(new Error("No se pudo cargar la captura"));
+    img.onerror = () => reject(new Error(t("captureFailed")));
     img.src = imagenUrl;
   });
 }
 
-
-
 // Guardar la última traducción en el vocabulario
-botonGuardar.addEventListener("click", async () => {
-  if (!ultimoResultado) return;
-
-  const { vocabulario = [] } = await browser.storage.local.get("vocabulario");
-  vocabulario.push(ultimoResultado);
-  await browser.storage.local.set({ vocabulario });
-
-  botonGuardar.disabled = true;
-  botonGuardar.textContent = `✅ Guardado (${vocabulario.length} en total)`;
-});
-
-
-
-// Abrir la página de vocabulario en una pestaña nueva
-document.getElementById("ver-vocabulario").addEventListener("click", () => {
-  browser.tabs.create({ url: "/vocabulario/vocabulario.html" });
-});
-
-
-
-// --- Configuración ---
-const campoServidor = document.getElementById("servidor-url");
-const estadoConfig = document.getElementById("estado-config");
-
-// Limpiar y validar la dirección escrita
-function normalizarUrl(texto) {
-  const limpio = texto.trim().replace(/\/+$/, ""); // quitar espacios y "/" del final
-  try {
-    const url = new URL(limpio);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-    return limpio;
-  } catch {
-    return null;
-  }
-}
-
-// Al abrir el panel, mostrar la dirección guardada
-obtenerServidor().then((servidor) => {
-  if (servidor) campoServidor.value = servidor;
-});
-
-// Guardar
-document.getElementById("guardar-config").addEventListener("click", async () => {
-  const url = normalizarUrl(campoServidor.value);
-  if (!url) {
-    estadoConfig.textContent = "⚠️ Dirección no válida. Ejemplo: http://192.168.0.200:8765";
-    return;
-  }
-  await browser.storage.local.set({ servidor: url });
-  campoServidor.value = url;
-  estadoConfig.textContent = "✅ Guardado";
-});
-
-// Probar la conexión
-document.getElementById("probar-config").addEventListener("click", async () => {
-  const url = normalizarUrl(campoServidor.value);
-  if (!url) {
-    estadoConfig.textContent = "⚠️ Dirección no válida.";
-    return;
-  }
-  estadoConfig.textContent = "Probando...";
-  try {
-    const respuesta = await fetch(`${url}/openapi.json`);
-    estadoConfig.textContent = respuesta.ok
-      ? "✅ Conexión correcta"
-      : `⚠️ El servidor respondió con el código ${respuesta.status}`;
-  } catch {
-    estadoConfig.textContent = "❌ No se pudo conectar. Revisa la dirección y que el servidor esté encendido.";
-  }
-});
+botonGuardar.ad

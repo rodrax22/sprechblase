@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Sprechblase: mi vocabulario</title>
+  <title data-i18n="vocabTitle"></title>
   <style>
     :root { color-scheme: light dark; }
     body { font-family: sans-serif; max-width: 800px; margin: 24px auto; padding: 0 16px; }
@@ -22,16 +22,15 @@
   </style>
 </head>
 <body>
-  <h1>📚 Mi vocabulario</h1>
+  <h1 data-i18n="vocabHeading"></h1>
   <p id="resumen"></p>
-
   <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-    <button id="exportar">💾 Exportar</button>
-    <button id="importar">📂 Importar</button>
+    <button id="exportar" data-i18n="exportButton"></button>
+    <button id="importar" data-i18n="importButton"></button>
     <input id="archivo" type="file" accept=".json" hidden>
   </div>
-
   <div id="lista"></div>
+  <script src="/i18n.js"></script>
   <script src="vocabulario.js"></script>
 </body>
 </html>

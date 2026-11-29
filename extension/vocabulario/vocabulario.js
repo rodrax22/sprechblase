@@ -5,14 +5,14 @@ const resumen = document.getElementById("resumen");
 async function cargar() {
   const { vocabulario = [] } = await browser.storage.local.get("vocabulario");
 
-  lista.replaceChildren(); // vaciar la lista antes de volver a dibujarla
+  lista.replaceChildren();
 
   if (vocabulario.length === 0) {
-    resumen.textContent = "Todavía no has guardado nada. ¡Usa ⭐ Guardar mientras lees!";
+    resumen.textContent = t("vocabEmpty");
     return;
   }
 
-  resumen.textContent = `${vocabulario.length} frases guardadas`;
+  resumen.textContent = t("vocabCount", String(vocabulario.length));
 
   // De la más nueva a la más vieja
   [...vocabulario].reverse().forEach((item) => {
@@ -41,12 +41,12 @@ function crearTarjeta(item) {
   texto.appendChild(crear("p", "tip", "💡 " + item.tip));
 
   const pie = crear("div", "pie");
-  const fecha = new Date(item.fecha).toLocaleDateString("es-CO", {
+  const fecha = new Date(item.fecha).toLocaleDateString(browser.i18n.getUILanguage(), {
     day: "numeric", month: "short", year: "numeric"
   });
   pie.appendChild(crear("span", "fecha", fecha));
 
-  const botonBorrar = crear("button", "borrar", "🗑️ Borrar");
+  const botonBorrar = crear("button", "borrar", t("deleteButton"));
   botonBorrar.addEventListener("click", () => borrar(item.fecha));
   pie.appendChild(botonBorrar);
 
@@ -58,7 +58,7 @@ function crearTarjeta(item) {
 
 // Borrar una frase (usamos la fecha como identificador)
 async function borrar(fecha) {
-  if (!confirm("¿Borrar esta frase de tu vocabulario?")) return;
+  if (!confirm(t("confirmDelete"))) return;
 
   const { vocabulario = [] } = await browser.storage.local.get("vocabulario");
   const nuevo = vocabulario.filter((item) => item.fecha !== fecha);
@@ -84,7 +84,7 @@ document.getElementById("exportar").addEventListener("click", async () => {
   const blob = new Blob([JSON.stringify(contenido, null, 2)], { type: "application/json" });
   const enlace = document.createElement("a");
   enlace.href = URL.createObjectURL(blob);
-  enlace.download = `vocabulario-${new Date().toISOString().slice(0, 10)}.json`;
+  enlace.download = `sprechblase-vocabulary-${new Date().toISOString().slice(0, 10)}.json`;
   enlace.click();
   URL.revokeObjectURL(enlace.href);
 });
@@ -104,24 +104,23 @@ campoArchivo.addEventListener("change", async () => {
     const datos = JSON.parse(await archivo.text());
 
     if (datos.formato !== "webtoon-helper" || !Array.isArray(datos.vocabulario)) {
-      alert("Este archivo no es un vocabulario de Webtoon Helper.");
+      alert(t("notOurFile"));
       return;
     }
 
     const { vocabulario = [] } = await browser.storage.local.get("vocabulario");
     const fechasExistentes = new Set(vocabulario.map((item) => item.fecha));
 
-    // Solo agregar las frases que no estén ya (comparando por fecha)
     const nuevas = datos.vocabulario.filter(
       (item) => item.aleman && item.fecha && !fechasExistentes.has(item.fecha)
     );
 
     await browser.storage.local.set({ vocabulario: [...vocabulario, ...nuevas] });
-    alert(`Importadas ${nuevas.length} frases nuevas (${datos.vocabulario.length - nuevas.length} ya estaban).`);
+    alert(t("importResult", String(nuevas.length), String(datos.vocabulario.length - nuevas.length)));
   } catch (error) {
-    alert("No se pudo leer el archivo: " + error.message);
+    alert(t("readFileFailed", error.message));
   } finally {
-    campoArchivo.value = ""; // permite volver a elegir el mismo archivo
+    campoArchivo.value = "";
   }
 });
 
