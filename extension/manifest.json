@@ -4,17 +4,30 @@
   "version": "0.3",
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
   "permissions": ["scripting", "storage"],
   "host_permissions": ["<all_urls>"],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
   },
-  "action": {
-    "default_title": "__MSG_extensionName__"
+    "action": {
+    "default_title": "__MSG_extensionName__",
+    "default_icon": {
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png"
+    }
   },
   "sidebar_action": {
     "default_title": "__MSG_extensionName__",
-    "default_panel": "sidebar/panel.html"
+    "default_panel": "sidebar/panel.html",
+    "default_icon": {
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png"
+    }
   },
   "background": {
     "scripts": ["background.js"]

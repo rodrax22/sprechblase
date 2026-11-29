@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <clipPath id="burbuja">
+      <path d="M24 16h80a16 16 0 0 1 16 16v48a16 16 0 0 1-16 16H58l-26 22v-22h-8a16 16 0 0 1-16-16V32a16 16 0 0 1 16-16z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#burbuja)">
+    <rect x="0" y="0" width="128" height="43" fill="#1a1a1a"/>
+    <rect x="0" y="43" width="128" height="27" fill="#dd0000"/>
+    <rect x="0" y="70" width="128" height="58" fill="#ffce00"/>
+  </g>
+  <path d="M24 16h80a16 16 0 0 1 16 16v48a16 16 0 0 1-16 16H58l-26 22v-22h-8a16 16 0 0 1-16-16V32a16 16 0 0 1 16-16z"
+        fill="none" stroke="#ffffff" stroke-width="3"/>
+</svg>
