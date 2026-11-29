@@ -24,6 +24,13 @@
 <body>
   <h1>📚 Mi vocabulario</h1>
   <p id="resumen"></p>
+
+  <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+    <button id="exportar">💾 Exportar</button>
+    <button id="importar">📂 Importar</button>
+    <input id="archivo" type="file" accept=".json" hidden>
+  </div>
+  
   <div id="lista"></div>
   <script src="vocabulario.js"></script>
 </body>
