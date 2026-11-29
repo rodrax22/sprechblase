@@ -16,3 +16,4 @@ __pycache__/
 web-ext-artifacts/
 *.xpi
 servidor/pruebas/
+.amo-upload-uuid
