@@ -87,6 +87,10 @@ La extensión solo envía la imagen del globo que seleccionas, y solo a la direc
 
 Sprechblase es un proyecto independiente y no está afiliado a WEBTOON, Naver ni a ninguna editorial de cómics.
 
+## Apoyar el proyecto
+
+Si Sprechblase te ayuda a aprender alemán, puedes apoyar el proyecto aquí: https://paypal.me/TU-NOMBRE ☕
+
 ## Licencia
 
 [MIT](LICENSE)
