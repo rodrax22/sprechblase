@@ -2,6 +2,7 @@ import base64
 import io
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -63,6 +64,10 @@ def leer_texto(imagen: np.ndarray) -> str:
     lineas = lector.readtext(imagen, detail=0, paragraph=True)
     return " ".join(lineas).strip()
 
+def mayuscula_inicial(texto: str) -> str:
+    # Mayúscula al inicio del texto y después de . ! ? (pero no después de "...")
+    patron = r"(^\s*|(?:(?<!\.)\.|[!?])\s+)([a-zäöü])"
+    return re.sub(patron, lambda m: m.group(1) + m.group(2).upper(), texto)
 
 def traducir_texto(texto: str) -> dict | None:
     # Hasta 2 intentos: si el modelo devuelve un JSON roto, se reintenta una vez
@@ -111,6 +116,9 @@ def traducir(peticion: Peticion):
     if resultado is None:
         return {"error": "El modelo no dio una respuesta válida. Intenta de nuevo.", "ocr": texto}
 
+    resultado["aleman"] = mayuscula_inicial(resultado.get("aleman", ""))
+    resultado["ingles"] = mayuscula_inicial(resultado.get("ingles", ""))
+    
     return {
         "ocr": texto,
         **resultado,
