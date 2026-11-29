@@ -87,6 +87,10 @@ The extension only sends the image of the speech bubble you select, and only to 
 
 Sprechblase is an independent project and is not affiliated with WEBTOON, Naver or any comic publisher.
 
+## Support
+
+If Sprechblase helps you learn German, you can support the project here: https://paypal.me/rodrax22 ☕
+
 ## License
 
 [MIT](LICENSE)
