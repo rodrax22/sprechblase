@@ -1,5 +1,8 @@
-// Dirección de tu servidor
-const SERVIDOR = "http://192.168.0.200:8765";
+// Leer la dirección del servidor guardada en la configuración
+async function obtenerServidor() {
+  const { servidor } = await browser.storage.local.get("servidor");
+  return servidor;
+}
 
 const botonSeleccionar = document.getElementById("seleccionar");
 const mensaje = document.getElementById("mensaje");
@@ -75,7 +78,13 @@ browser.runtime.onMessage.addListener(async (msg) => {
 
 // Mandar la imagen al servidor y recibir la traducción
 async function traducir(imagen) {
-  const respuesta = await fetch(`${SERVIDOR}/traducir`, {
+  const servidor = await obtenerServidor();
+  if (!servidor) {
+    document.getElementById("config").open = true;
+    throw new Error("Primero configura la dirección del servidor en ⚙️ Configuración.");
+  }
+
+  const respuesta = await fetch(`${servidor}/traducir`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ imagen: imagen })
@@ -163,4 +172,57 @@ botonGuardar.addEventListener("click", async () => {
 // Abrir la página de vocabulario en una pestaña nueva
 document.getElementById("ver-vocabulario").addEventListener("click", () => {
   browser.tabs.create({ url: "/vocabulario/vocabulario.html" });
+});
+
+
+
+// --- Configuración ---
+const campoServidor = document.getElementById("servidor-url");
+const estadoConfig = document.getElementById("estado-config");
+
+// Limpiar y validar la dirección escrita
+function normalizarUrl(texto) {
+  const limpio = texto.trim().replace(/\/+$/, ""); // quitar espacios y "/" del final
+  try {
+    const url = new URL(limpio);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return limpio;
+  } catch {
+    return null;
+  }
+}
+
+// Al abrir el panel, mostrar la dirección guardada
+obtenerServidor().then((servidor) => {
+  if (servidor) campoServidor.value = servidor;
+});
+
+// Guardar
+document.getElementById("guardar-config").addEventListener("click", async () => {
+  const url = normalizarUrl(campoServidor.value);
+  if (!url) {
+    estadoConfig.textContent = "⚠️ Dirección no válida. Ejemplo: http://192.168.0.200:8765";
+    return;
+  }
+  await browser.storage.local.set({ servidor: url });
+  campoServidor.value = url;
+  estadoConfig.textContent = "✅ Guardado";
+});
+
+// Probar la conexión
+document.getElementById("probar-config").addEventListener("click", async () => {
+  const url = normalizarUrl(campoServidor.value);
+  if (!url) {
+    estadoConfig.textContent = "⚠️ Dirección no válida.";
+    return;
+  }
+  estadoConfig.textContent = "Probando...";
+  try {
+    const respuesta = await fetch(`${url}/openapi.json`);
+    estadoConfig.textContent = respuesta.ok
+      ? "✅ Conexión correcta"
+      : `⚠️ El servidor respondió con el código ${respuesta.status}`;
+  } catch {
+    estadoConfig.textContent = "❌ No se pudo conectar. Revisa la dirección y que el servidor esté encendido.";
+  }
 });

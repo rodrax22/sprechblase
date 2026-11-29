@@ -38,7 +38,15 @@
     <button id="guardar" style="margin-top: 12px;">⭐ Guardar</button>
     <small id="tiempo"></small>
   </div>
-
+  <details id="config" style="margin-top: 20px;">
+    <summary>⚙️ Configuración</summary>
+    <p style="margin: 8px 0 4px;">Dirección del servidor:</p>
+    <input id="servidor-url" type="url" placeholder="http://192.168.0.200:8765"
+           style="width: 100%; padding: 6px; box-sizing: border-box;">
+    <button id="guardar-config" style="margin-top: 6px;">💾 Guardar</button>
+    <button id="probar-config" style="margin-top: 6px;">🔌 Probar conexión</button>
+    <small id="estado-config" style="display: block; margin-top: 6px;"></small>
+  </details>
   <script src="panel.js"></script>
 </body>
 </html>
