@@ -139,5 +139,71 @@ function recortar(imagenUrl, sel) {
   });
 }
 
+
 // Guardar la última traducción en el vocabulario
-botonGuardar.ad
+botonGuardar.addEventListener("click", async () => {
+  if (!ultimoResultado) return;
+
+  const { vocabulario = [] } = await browser.storage.local.get("vocabulario");
+  vocabulario.push(ultimoResultado);
+  await browser.storage.local.set({ vocabulario });
+
+  botonGuardar.disabled = true;
+  botonGuardar.textContent = t("savedTotal", String(vocabulario.length));
+});
+
+// Abrir la página de vocabulario en una pestaña nueva
+document.getElementById("ver-vocabulario").addEventListener("click", () => {
+  browser.tabs.create({ url: "/vocabulario/vocabulario.html" });
+});
+
+// --- Configuración ---
+const campoServidor = document.getElementById("servidor-url");
+const estadoConfig = document.getElementById("estado-config");
+
+// Limpiar y validar la dirección escrita
+function normalizarUrl(texto) {
+  const limpio = texto.trim().replace(/\/+$/, "");
+  try {
+    const url = new URL(limpio);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return limpio;
+  } catch {
+    return null;
+  }
+}
+
+// Al abrir el panel, mostrar la dirección guardada
+obtenerServidor().then((servidor) => {
+  if (servidor) campoServidor.value = servidor;
+});
+
+// Guardar
+document.getElementById("guardar-config").addEventListener("click", async () => {
+  const url = normalizarUrl(campoServidor.value);
+  if (!url) {
+    estadoConfig.textContent = t("invalidAddress");
+    return;
+  }
+  await browser.storage.local.set({ servidor: url });
+  campoServidor.value = url;
+  estadoConfig.textContent = t("settingsSaved");
+});
+
+// Probar la conexión
+document.getElementById("probar-config").addEventListener("click", async () => {
+  const url = normalizarUrl(campoServidor.value);
+  if (!url) {
+    estadoConfig.textContent = t("invalidAddress");
+    return;
+  }
+  estadoConfig.textContent = t("testing");
+  try {
+    const respuesta = await fetch(`${url}/openapi.json`);
+    estadoConfig.textContent = respuesta.ok
+      ? t("connectionOk")
+      : t("serverStatus", String(respuesta.status));
+  } catch {
+    estadoConfig.textContent = t("connectionFailed");
+  }
+});
