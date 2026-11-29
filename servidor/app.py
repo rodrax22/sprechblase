@@ -64,24 +64,31 @@ def leer_texto(imagen: np.ndarray) -> str:
     return " ".join(lineas).strip()
 
 
-def traducir_texto(texto: str) -> dict:
-    respuesta = httpx.post(
-        f"{OLLAMA_URL}/api/chat",
-        json={
-            "model": MODELO,
-            "stream": False,
-            "format": ESQUEMA,
-            "keep_alive": "30m",
-            "options": {"num_ctx": 2048, "temperature": 0.2},
-            "messages": [
-                {"role": "system", "content": leer_prompt()},
-                {"role": "user", "content": texto},
-            ],
-        },
-        timeout=120,
-    )
-    respuesta.raise_for_status()
-    return json.loads(respuesta.json()["message"]["content"])
+def traducir_texto(texto: str) -> dict | None:
+    # Hasta 2 intentos: si el modelo devuelve un JSON roto, se reintenta una vez
+    for _ in range(2):
+        respuesta = httpx.post(
+            f"{OLLAMA_URL}/api/chat",
+            json={
+                "model": MODELO,
+                "stream": False,
+                "format": ESQUEMA,
+                "keep_alive": "30m",
+                "options": {"num_ctx": 2048, "num_predict": 300, "temperature": 0.2},
+                "messages": [
+                    {"role": "system", "content": leer_prompt()},
+                    {"role": "user", "content": texto.lower()},
+                ],
+            },
+            timeout=120,
+        )
+        respuesta.raise_for_status()
+        contenido = respuesta.json()["message"]["content"]
+        try:
+            return json.loads(contenido)
+        except json.JSONDecodeError:
+            continue
+    return None
 
 
 @app.post("/ocr")
@@ -101,6 +108,9 @@ def traducir(peticion: Peticion):
         return {"error": "No encontré texto en la imagen."}
 
     resultado = traducir_texto(texto)
+    if resultado is None:
+        return {"error": "El modelo no dio una respuesta válida. Intenta de nuevo.", "ocr": texto}
+
     return {
         "ocr": texto,
         **resultado,
