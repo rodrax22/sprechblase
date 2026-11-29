@@ -1,18 +1,37 @@
 services:
-  webtoon-helper:
-    build: .
-    container_name: webtoon-helper
+  ollama:
+    image: ollama/ollama
+    container_name: sprechblase-ollama
     restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    environment:
+      - OLLAMA_FLASH_ATTENTION=1
+      - OLLAMA_KV_CACHE_TYPE=q8_0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  sprechblase:
+    build: .
+    container_name: sprechblase
+    restart: unless-stopped
+    depends_on:
+      - ollama
     ports:
       - "8765:8000"
     environment:
-      - OLLAMA_URL=http://host.docker.internal:11434
+      - OLLAMA_URL=http://ollama:11434
       - MODELO=gemma3:4b
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - PYTHONUNBUFFERED=1
     volumes:
-      - easyocr-modelos:/root/.EasyOCR
+      - easyocr-models:/root/.EasyOCR
       - ./prompt.txt:/app/prompt.txt
 
 volumes:
-  easyocr-modelos:
+  ollama:
+  easyocr-models:

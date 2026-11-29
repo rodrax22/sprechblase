@@ -3,6 +3,7 @@ import io
 import json
 import os
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -45,8 +46,33 @@ app.add_middleware(
 lector = easyocr.Reader(["de"], gpu=False)
 
 
+def asegurar_modelo():
+    # Descarga el modelo en Ollama si todavía no está (útil en la primera instalación)
+    for _ in range(30):
+        try:
+            modelos = httpx.get(f"{OLLAMA_URL}/api/tags", timeout=10).json().get("models", [])
+            if any(m.get("name") == MODELO for m in modelos):
+                print(f"Model {MODELO} ready")
+                return
+            print(f"Downloading {MODELO}... (this can take a few minutes)")
+            httpx.post(f"{OLLAMA_URL}/api/pull", json={"model": MODELO, "stream": False}, timeout=None)
+            print(f"Model {MODELO} downloaded")
+            return
+        except httpx.HTTPError:
+            time.sleep(5)  # Ollama todavía está arrancando
+    print("Could not connect to Ollama")
+
+
+# Se ejecuta en segundo plano, para que el servidor arranque sin esperar la descarga
+threading.Thread(target=asegurar_modelo, daemon=True).start()
+
+
 class Peticion(BaseModel):
     imagen: str  # la imagen como "data URL" (lo que genera el canvas)
+
+
+class ModeloNoListo(Exception):
+    """El modelo todavía no está descargado en Ollama."""
 
 
 def leer_prompt() -> str:
@@ -64,10 +90,12 @@ def leer_texto(imagen: np.ndarray) -> str:
     lineas = lector.readtext(imagen, detail=0, paragraph=True)
     return " ".join(lineas).strip()
 
+
 def mayuscula_inicial(texto: str) -> str:
     # Mayúscula al inicio del texto y después de . ! ? (pero no después de "...")
     patron = r"(^\s*|(?:(?<!\.)\.|[!?])\s+)([a-zäöü])"
     return re.sub(patron, lambda m: m.group(1) + m.group(2).upper(), texto)
+
 
 def traducir_texto(texto: str) -> dict | None:
     # Hasta 2 intentos: si el modelo devuelve un JSON roto, se reintenta una vez
@@ -87,6 +115,8 @@ def traducir_texto(texto: str) -> dict | None:
             },
             timeout=120,
         )
+        if respuesta.status_code == 404:
+            raise ModeloNoListo()
         respuesta.raise_for_status()
         contenido = respuesta.json()["message"]["content"]
         try:
@@ -110,15 +140,19 @@ def traducir(peticion: Peticion):
     t_ocr = time.time() - inicio
 
     if not texto:
-        return {"error": "No encontré texto en la imagen."}
+        return {"error": "No text found in the image."}
 
-    resultado = traducir_texto(texto)
+    try:
+        resultado = traducir_texto(texto)
+    except ModeloNoListo:
+        return {"error": f"The AI model ({MODELO}) is still downloading. Please wait a few minutes."}
+
     if resultado is None:
-        return {"error": "El modelo no dio una respuesta válida. Intenta de nuevo.", "ocr": texto}
+        return {"error": "The model did not return a valid response. Please try again.", "ocr": texto}
 
     resultado["aleman"] = mayuscula_inicial(resultado.get("aleman", ""))
     resultado["ingles"] = mayuscula_inicial(resultado.get("ingles", ""))
-    
+
     return {
         "ocr": texto,
         **resultado,
