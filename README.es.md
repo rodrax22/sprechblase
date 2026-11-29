@@ -89,7 +89,7 @@ Sprechblase es un proyecto independiente y no está afiliado a WEBTOON, Naver ni
 
 ## Apoyar el proyecto
 
-Si Sprechblase te ayuda a aprender alemán, puedes apoyar el proyecto aquí: https://paypal.me/TU-NOMBRE ☕
+Si Sprechblase te ayuda a aprender alemán, puedes apoyar el proyecto aquí: https://paypal.me/rodrax22 ☕
 
 ## Licencia
 
