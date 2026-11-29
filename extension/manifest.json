@@ -1,18 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "Webtoon Helper",
+  "name": "Sprechblase",
   "version": "0.3",
-  "description": "Traduce y explica textos de webtoons en alemán",
-  "permissions": ["scripting", "storage"],
+  "description": "Select a speech bubble in a German comic or webtoon to get its text, an English translation and a short learning tip. Uses your own self-hosted AI server.",  "permissions": ["scripting", "storage"],
   "host_permissions": ["<all_urls>"],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
   },
   "action": {
-    "default_title": "Abrir Webtoon Helper"
+    "default_title": "Sprechblase"
   },
   "sidebar_action": {
-    "default_title": "Webtoon Helper",
+    "default_title": "Sprechblase",
     "default_panel": "sidebar/panel.html"
   },
   "background": {
