@@ -3,39 +3,20 @@ import io
 import json
 import os
 import time
+from pathlib import Path
 
 import easyocr
 import httpx
 import numpy as np
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 from pydantic import BaseModel
 
-app = FastAPI()
-
-from fastapi.middleware.cors import CORSMiddleware
-
-# Permitir peticiones desde extensiones de Firefox
-app.add_middleware(
-    CORSMiddleware,
-    allow_origin_regex=r"moz-extension://.*",
-    allow_methods=["POST"],
-    allow_headers=["Content-Type"],
-)
-
+# --- Configuración ---
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://host.docker.internal:11434")
 MODELO = os.getenv("MODELO", "gemma3:4b")
-
-# Se carga una sola vez al arrancar
-lector = easyocr.Reader(["de"], gpu=False)
-
-INSTRUCCIONES = """You help a learner read German webtoons.
-You receive German text extracted by OCR from a speech bubble.
-It may be in ALL CAPS and may contain small OCR mistakes.
-Return JSON with:
-- "aleman": the same German text with normal capitalization (nouns capitalized, others lowercase) and obvious OCR mistakes fixed. Do not change the wording.
-- "ingles": a natural English translation.
-- "tip": ONE short learning tip in English (max 15 words) about the most useful word or expression. Only state things you are sure about."""
+RUTA_PROMPT = Path(__file__).parent / "prompt.txt"
 
 # La forma exacta que debe tener la respuesta de Gemma
 ESQUEMA = {
@@ -48,9 +29,28 @@ ESQUEMA = {
     "required": ["aleman", "ingles", "tip"],
 }
 
+# --- Aplicación ---
+app = FastAPI()
+
+# Permitir peticiones desde extensiones de Firefox
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"moz-extension://.*",
+    allow_methods=["POST"],
+    allow_headers=["Content-Type"],
+)
+
+# Se carga una sola vez al arrancar
+lector = easyocr.Reader(["de"], gpu=False)
+
 
 class Peticion(BaseModel):
     imagen: str  # la imagen como "data URL" (lo que genera el canvas)
+
+
+def leer_prompt() -> str:
+    # Se lee en cada petición, así los cambios en prompt.txt aplican al instante
+    return RUTA_PROMPT.read_text(encoding="utf-8")
 
 
 def decodificar(data_url: str) -> np.ndarray:
@@ -74,7 +74,7 @@ def traducir_texto(texto: str) -> dict:
             "keep_alive": "30m",
             "options": {"num_ctx": 2048, "temperature": 0.2},
             "messages": [
-                {"role": "system", "content": open("prompt.txt", encoding="utf-8").read()},
+                {"role": "system", "content": leer_prompt()},
                 {"role": "user", "content": texto},
             ],
         },
